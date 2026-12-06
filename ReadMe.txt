@@ -55,7 +55,8 @@ DESIGN DECISIONS
     2 seconds (after the Hurt animation). Leaving the range does not restart it - it keeps counting.
   - One PunchHitbox script is used by both fists, so the same code is not written twice.
   - Invisible walls (Environment/Boundaries: LeftWall, RightWall - BoxCollider2D) keep the
-    player inside the screen.
+    player inside the screen. ScreenBoundaries.cs places them at the camera edges when the
+    game starts, so they fit every screen size.
   - Sorting Layers: Background (ground) -> Characters -> UI (health bars), so the draw order
     does not depend on numbers only.
   - The enemy's health bar is a bit higher than the player's, so the bars never cover each other.
@@ -78,6 +79,7 @@ Assets/Scripts/Core      Health, GameManager, PunchHitbox, DamageFlash, Tags, An
 Assets/Scripts/Player    Player
 Assets/Scripts/Enemy     Enemy, EnemyAttack, EnemyAttackRange, EnemySpawner
 Assets/Scripts/UI        HealthBar
+Assets/Scripts/Environment  ScreenBoundaries
 Assets/Animations        Player and Enemy animation clips + Animator Controllers
 Assets/Prefabs           Player, Enemy_Base, Enemy_Normal, Enemy_Strong
 Assets/Scenes            Assignment_02
