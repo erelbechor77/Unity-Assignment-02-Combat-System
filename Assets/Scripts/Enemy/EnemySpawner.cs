@@ -24,7 +24,8 @@ public class EnemySpawner : MonoBehaviour
             return;
 
         GameObject prefab = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
-        Instantiate(prefab, spawnPoint.position, Quaternion.identity);
+        GameObject enemy = Instantiate(prefab, spawnPoint.position, Quaternion.identity);
+        enemy.name = prefab.name;   // "Enemy_Strong" instead of "Enemy_Strong(Clone)" in the health log
         Debug.Log($"Spawned enemy type: {prefab.name}");
     }
 
