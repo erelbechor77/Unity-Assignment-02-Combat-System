@@ -7,25 +7,25 @@ public class EnemyPunchHitbox : MonoBehaviour
 {
     [SerializeField] private Enemy enemy;
 
-    private Collider2D hitboxCollider; // FIX
-    private bool hasHit; // FIX
-    
+    private Collider2D hitboxCollider;
+    private bool hasHit;
+
     private void Awake()
     {
-        hitboxCollider = GetComponent<Collider2D>(); // FIX
-        if (enemy == null || hitboxCollider == null) // FIX
-        { // FIX
-            Debug.LogError("EnemyPunchHitbox: Enemy or Collider2D is missing.", this); // FIX
-            enabled = false; // FIX
-        } // FIX
+        hitboxCollider = GetComponent<Collider2D>();
+        if (enemy == null || hitboxCollider == null)
+        {
+            Debug.LogError("EnemyPunchHitbox: Enemy or Collider2D is missing.", this);
+            enabled = false;
+        }
     }
 
-    private void LateUpdate() // FIX
-    { // FIX
-        if (!hitboxCollider.enabled) // FIX
-            hasHit = false; // FIX
-    } // FIX
-    
+    private void LateUpdate()
+    {
+        if (!hitboxCollider.enabled)
+            hasHit = false;
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (hasHit || enemy == null || !other.CompareTag(Tags.Player))
@@ -38,7 +38,7 @@ public class EnemyPunchHitbox : MonoBehaviour
             return;
         }
 
-        hasHit = true; // FIX
+        hasHit = true;
         enemy.HitPlayer(player);
     }
 }

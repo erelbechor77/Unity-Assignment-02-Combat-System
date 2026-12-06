@@ -9,10 +9,10 @@ public class EnemyAttackRange : MonoBehaviour
     private void Awake()
     {
         if (enemy == null)
-        { // FIX
+        {
             Debug.LogError("EnemyAttackRange: Enemy is not assigned in the Inspector.", this);
-            enabled = false; // FIX
-        } // FIX
+            enabled = false;
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D other)

@@ -34,13 +34,13 @@ public class HealthBar : MonoBehaviour
         if (current == shownHealth)
             return;
 
-        int max = health.GetMaxHealth(); // FIX
-        if (max <= 0) // FIX
-            return; // FIX
-        
+        int max = health.GetMaxHealth();
+        if (max <= 0)
+            return;
+
         shownHealth = current;
         fillImage.fillAmount = (float)current / max;
-        valueText.text = $"{current} / {max}"; // FIX
+        valueText.text = $"{current} / {max}";
     }
 
     // The character flips its scale to turn around; flip the bar back so it never shows mirrored.
