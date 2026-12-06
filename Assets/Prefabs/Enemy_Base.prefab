@@ -243,6 +243,7 @@ GameObject:
   - component: {fileID: 8106295008968719521}
   - component: {fileID: 8338138937398968707}
   - component: {fileID: 1127980990174611945}
+  - component: {fileID: 4759530696636601174}
   m_Layer: 0
   m_Name: Enemy_Base
   m_TagString: Enemy
@@ -371,6 +372,7 @@ MonoBehaviour:
   animator: {fileID: 981558495741162868}
   spriteRenderer: {fileID: 4606286861644415444}
   healthBarObject: {fileID: 8865736842473033094}
+  damageFlash: {fileID: 4759530696636601174}
   blinkAfterDeath: 1
   timeOnGroundBeforeBlink: 1
   blinkDuration: 1
@@ -390,6 +392,21 @@ MonoBehaviour:
   timeBetweenAttacks: 2
   animator: {fileID: 981558495741162868}
   punchHitboxCollider: {fileID: 7445150814000603310}
+--- !u!114 &4759530696636601174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219027226577716078}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bda85a804bd184548ab018da552111af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamageFlash
+  spriteRenderer: {fileID: 4606286861644415444}
+  flashColor: {r: 1, g: 0.35, b: 0.35, a: 1}
+  flashDuration: 0.15
 --- !u!1 &1574797245771537920
 GameObject:
   m_ObjectHideFlags: 0
@@ -826,3 +843,9 @@ MonoBehaviour:
   health: {fileID: 8106295008968719521}
   fillImage: {fileID: 1522842689277038096}
   valueText: {fileID: 82972695910875978}
+  colorByHealth: 0
+  highHealthColor: {r: 0, g: 1, b: 0, a: 1}
+  mediumHealthColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  lowHealthColor: {r: 1, g: 0, b: 0, a: 1}
+  mediumHealthPercent: 0.5
+  lowHealthPercent: 0.25

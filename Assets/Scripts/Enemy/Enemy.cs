@@ -12,6 +12,7 @@ public class Enemy : MonoBehaviour
     [SerializeField] private Animator animator;               // on the "Visual" child
     [SerializeField] private SpriteRenderer spriteRenderer;   // on the "Visual" child
     [SerializeField] private GameObject healthBarObject;      // hidden when the enemy dies
+    [SerializeField] private DamageFlash damageFlash;         // short flash when hit
 
     // Bonus: after dying, stay on the ground, then blink for 1 second and disappear
     [SerializeField] private bool blinkAfterDeath = true;
@@ -51,8 +52,8 @@ public class Enemy : MonoBehaviour
             enabled = false;
         }
 
-        if (healthBarObject == null)
-            Debug.LogWarning("Enemy: Health Bar Object is not assigned in the Inspector.", this);
+        if (healthBarObject == null || damageFlash == null)
+            Debug.LogWarning("Enemy: Health Bar Object or Damage Flash is not assigned in the Inspector.", this);
     }
 
     // Range checks on the values from the Inspector.
@@ -139,6 +140,9 @@ public class Enemy : MonoBehaviour
             return;
 
         health.TakeDamage(damage);
+
+        if (damageFlash != null)
+            damageFlash.Flash();
 
         // getting hurt cancels the attack coroutine and resets its timer
         attack.StopAttacking();

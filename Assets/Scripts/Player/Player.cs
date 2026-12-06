@@ -7,7 +7,8 @@ public class Player : MonoBehaviour
 {
     [SerializeField] private float speed = 3f;    // walking speed (units per second)
     [SerializeField] private Animator animator;   // on the "Visual" child (Idle / Walk / Punch)
-    [SerializeField] private Collider2D punchHitboxCollider;
+    [SerializeField] private Collider2D punchHitboxCollider;   // the fist collider (Visual / PunchHitbox)
+    [SerializeField] private DamageFlash damageFlash;          // short flash when hit
 
     private Rigidbody2D rb;
     private Health health;
@@ -30,6 +31,9 @@ public class Player : MonoBehaviour
             enabled = false;
             return;
         }
+
+        if (damageFlash == null)
+            Debug.LogWarning("Player: Damage Flash is not assigned in the Inspector.", this);
 
         speed = UtilityFunctions.NotNegative(speed, "Speed", this);
     }
@@ -72,6 +76,9 @@ public class Player : MonoBehaviour
             return;
 
         health.TakeDamage(damage);
+
+        if (damageFlash != null)
+            damageFlash.Flash();
 
         if (health.IsDead())
             Die();
