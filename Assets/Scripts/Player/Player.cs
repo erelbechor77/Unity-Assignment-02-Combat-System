@@ -43,8 +43,8 @@ public class Player : MonoBehaviour
     {
         movement = Vector2.zero;
 
-        bool isPunching = IsPunching();   // always checked, so the punch can finish even after the game ends
-        if (GameManager.IsGameOver() || isPunching)
+        UpdatePunchState();   // always runs, so the punch can finish even after the game ends
+        if (GameManager.IsGameOver() || IsPunching())
         {
             SetWalking(false);
             return;
@@ -128,11 +128,11 @@ public class Player : MonoBehaviour
         animator.SetBool(AnimationNames.IsPunching, true);
     }
 
-    // True while the punch animation is still playing.
-    private bool IsPunching()
+    // Turns the IsPunching parameter off once the Punch animation finished (back to Idle / Walk).
+    private void UpdatePunchState()
     {
-        if (!animator.GetBool(AnimationNames.IsPunching))
-            return false;
+        if (!IsPunching())
+            return;
 
         AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(AnimationNames.BaseLayer);
         bool punchFinished = state.IsName(AnimationNames.PunchState) &&
@@ -140,8 +140,12 @@ public class Player : MonoBehaviour
 
         if (punchFinished)
             animator.SetBool(AnimationNames.IsPunching, false);
+    }
 
-        return !punchFinished;
+    // True while a punch is playing.
+    private bool IsPunching()
+    {
+        return animator.GetBool(AnimationNames.IsPunching);
     }
 
     // Switches between the Idle and Walk animations.
