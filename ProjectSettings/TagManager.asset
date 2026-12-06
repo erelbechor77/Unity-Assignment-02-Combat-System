@@ -39,8 +39,17 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Background
+    uniqueID: 332801758
+    locked: 0
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: Characters
+    uniqueID: 751597202
+    locked: 0
+  - name: UI
+    uniqueID: 1056677900
     locked: 0
   m_RenderingLayers:
   - Default
