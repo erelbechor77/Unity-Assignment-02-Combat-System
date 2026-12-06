@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Trigger collider around the enemy that tells it when the player is close enough to attack.
-// It only detects the range - the damage comes from the fist collider (EnemyPunchHitbox).
+// It only detects the range - the damage comes from the fist collider (PunchHitbox).
 public class EnemyAttackRange : MonoBehaviour
 {
     [SerializeField] private Enemy enemy;

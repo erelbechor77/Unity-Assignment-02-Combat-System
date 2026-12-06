@@ -1,20 +1,17 @@
 using System.Collections;
 using UnityEngine;
 
-// Enemy: chases the player, attacks every few seconds while the player is in range,
+// Enemy: chases the player, attacks while the player is in range (EnemyAttack),
 // gets hurt, dies and stays on the ground (then blinks and disappears - bonus).
-// The Normal / Strong types are Prefab Variants that only change Attack Damage and the color.
+// The Normal / Strong types are Prefab Variants of Enemy_Base: Strong only changes the fist damage and the color.
 public class Enemy : MonoBehaviour
 {
-    // Movement and attack (the Strong variant overrides Attack Damage to 60)
     [SerializeField] private float moveSpeed = 2.5f;          // chasing speed (units per second)
-    [SerializeField] private int attackDamage = 30;           // damage of one punch
-    [SerializeField] private float timeBetweenAttacks = 2f;   // seconds between two attacks
 
+    [SerializeField] private EnemyAttack attack;              // the attack (on this GameObject)
     [SerializeField] private Animator animator;               // on the "Visual" child
     [SerializeField] private SpriteRenderer spriteRenderer;   // on the "Visual" child
-    [SerializeField] private Collider2D punchHitboxCollider;
-    [SerializeField] private GameObject healthBarObject;
+    [SerializeField] private GameObject healthBarObject;      // hidden when the enemy dies
 
     // Bonus: after dying, stay on the ground, then blink for 1 second and disappear
     [SerializeField] private bool blinkAfterDeath = true;
@@ -26,20 +23,15 @@ public class Enemy : MonoBehaviour
     private Health health;
     private Transform playerTransform;
 
-    private bool isPlayerInRange;   // set by EnemyAttackRange
-    private bool isHurt;            // true while the Hurt animation plays - no attacking
-    private bool hurtStartedThisFrame;
-    private bool isPunching;
-    private float attackCooldown;   // seconds left until the enemy may attack again
-    private Coroutine attackCoroutine;              // the running AttackLoop, so it can be stopped
+    private bool isPlayerInRange;        // set by EnemyAttackRange
+    private bool isHurt;                 // true while the Hurt animation plays - no attacking
+    private bool hurtStartedThisFrame;   // the animator switches to Hurt only on the next frame
     private Vector2 moveDirection = Vector2.zero;   // read in Update, applied in FixedUpdate
-    private float originalScaleX;                   // flipping the scale turns the enemy left / right
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         health = GetComponent<Health>();
-        originalScaleX = Mathf.Abs(transform.localScale.x);
 
         ValidateReferences();
         ValidateValues();
@@ -53,9 +45,9 @@ public class Enemy : MonoBehaviour
     // Null checks on the references.
     private void ValidateReferences()
     {
-        if (rb == null || health == null || animator == null || spriteRenderer == null || punchHitboxCollider == null)
+        if (rb == null || health == null || attack == null || animator == null || spriteRenderer == null)
         {
-            Debug.LogError("Enemy: Rigidbody2D, Health, Animator, Sprite Renderer or Punch Hitbox Collider is missing.", this);
+            Debug.LogError("Enemy: Rigidbody2D, Health, Enemy Attack, Animator or Sprite Renderer is missing.", this);
             enabled = false;
         }
 
@@ -66,30 +58,9 @@ public class Enemy : MonoBehaviour
     // Range checks on the values from the Inspector.
     private void ValidateValues()
     {
-        if (moveSpeed < 0f)
-        {
-            Debug.LogWarning("Enemy: Move Speed can't be negative. Using 0 instead.", this);
-            moveSpeed = 0f;
-        }
-
-        if (attackDamage < 0)
-        {
-            Debug.LogWarning("Enemy: Attack Damage can't be negative. Using 0 instead.", this);
-            attackDamage = 0;
-        }
-
-        if (timeBetweenAttacks < 0f)
-        {
-            Debug.LogWarning("Enemy: Time Between Attacks can't be negative. Using 0 instead.", this);
-            timeBetweenAttacks = 0f;
-        }
-
-        if (timeOnGroundBeforeBlink < 0f || blinkDuration < 0f)
-        {
-            Debug.LogWarning("Enemy: blink times can't be negative. Using 0 instead.", this);
-            timeOnGroundBeforeBlink = Mathf.Max(timeOnGroundBeforeBlink, 0f);
-            blinkDuration = Mathf.Max(blinkDuration, 0f);
-        }
+        moveSpeed = UtilityFunctions.NotNegative(moveSpeed, "Move Speed", this);
+        timeOnGroundBeforeBlink = UtilityFunctions.NotNegative(timeOnGroundBeforeBlink, "Time On Ground Before Blink", this);
+        blinkDuration = UtilityFunctions.NotNegative(blinkDuration, "Blink Duration", this);
 
         if (blinkAfterDeath && blinkInterval <= 0f)
         {
@@ -112,19 +83,19 @@ public class Enemy : MonoBehaviour
         playerTransform = playerObject.transform;
     }
 
-    // Decides what the enemy does this frame: nothing (dead / game over), wait (hurt), attack (in range) or chase.
+    // Decides what the enemy does this frame:
+    // nothing (dead / game over), wait (hurt / finishing a punch), attack (player in range) or chase.
     private void Update()
     {
         moveDirection = Vector2.zero;
-        TickAttackCooldown();
 
         if (health.IsDead() || playerTransform == null)
             return;
 
         if (GameManager.IsGameOver())
         {
-            StopAttacking();
-            PlayAnimation(AnimationNames.IdleState);
+            attack.StopAttacking();
+            UtilityFunctions.PlayAnimation(animator, AnimationNames.IdleState);
             return;
         }
 
@@ -134,17 +105,17 @@ public class Enemy : MonoBehaviour
             return;
         }
 
-        if (isPunching)
+        if (attack.IsPunching())
             return;
 
         if (isPlayerInRange)
         {
             FacePlayer();
-            StartAttacking();
+            attack.StartAttacking();
         }
         else
         {
-            StopAttacking();
+            attack.StopAttacking();
             ChasePlayer();
         }
     }
@@ -161,24 +132,17 @@ public class Enemy : MonoBehaviour
         isPlayerInRange = inRange;
     }
 
-    // Called by EnemyPunchHitbox when the fist collider (turned on by the Punch animation) touches the player.
-    public void HitPlayer(Player target)
-    {
-        if (target == null || !enabled || health.IsDead() || isHurt || GameManager.IsGameOver())
-            return;
-
-        target.TakeHit(attackDamage);
-    }
-
     // Called by the player's PunchHitbox.
     public void TakeHit(int damage)
     {
-        if (!enabled || health == null || health.IsDead() || GameManager.IsGameOver())
+        if (!enabled || health.IsDead() || GameManager.IsGameOver())
             return;
 
         health.TakeDamage(damage);
-        StopAttacking();   // getting hurt cancels the attack coroutine and resets its timer
-        attackCooldown = timeBetweenAttacks;
+
+        // getting hurt cancels the attack coroutine and resets its timer
+        attack.StopAttacking();
+        attack.ResetCooldown();
 
         if (health.IsDead())
         {
@@ -188,27 +152,31 @@ public class Enemy : MonoBehaviour
 
         isHurt = true;
         hurtStartedThisFrame = true;
-        PlayAnimation(AnimationNames.HurtState, true);
+        UtilityFunctions.PlayAnimation(animator, AnimationNames.HurtState, true);
     }
 
     // Moves toward the player on the X axis. While not attacking / hurt / dying the enemy plays Idle.
     private void ChasePlayer()
     {
-        float directionX = playerTransform.position.x - transform.position.x;
-        moveDirection = new Vector2(Mathf.Sign(directionX), 0f);
+        moveDirection = new Vector2(GetDirectionToPlayer(), 0f);
 
         FacePlayer();
-        PlayAnimation(AnimationNames.IdleState);
+        UtilityFunctions.PlayAnimation(animator, AnimationNames.IdleState);
+    }
+
+    // -1 when the player is on the left, 1 when on the right.
+    private float GetDirectionToPlayer()
+    {
+        return Mathf.Sign(playerTransform.position.x - transform.position.x);
     }
 
     // Turns the enemy (and its fist hitbox) toward the player.
     private void FacePlayer()
     {
-        float direction = Mathf.Sign(playerTransform.position.x - transform.position.x);
-        transform.localScale = new Vector3(direction * originalScaleX, transform.localScale.y, transform.localScale.z);
+        UtilityFunctions.FaceDirection(transform, GetDirectionToPlayer());
     }
 
-    // The enemy stays hurt until the Hurt animation ends.
+    // The enemy stays hurt until the Hurt animation ends; then the 2-second wait starts again.
     private void UpdateHurt()
     {
         if (hurtStartedThisFrame)
@@ -220,66 +188,8 @@ public class Enemy : MonoBehaviour
         if (UtilityFunctions.IsAnimationFinished(animator, AnimationNames.HurtState))
         {
             isHurt = false;
-            attackCooldown = timeBetweenAttacks;   // the 2-second wait starts again after the hurt animation
+            attack.ResetCooldown();
         }
-    }
-
-    // Starts the attack coroutine once (it keeps running while the player is in range).
-    private void StartAttacking()
-    {
-        if (attackCoroutine == null)
-            attackCoroutine = StartCoroutine(AttackLoop());
-    }
-
-    // Cancels the attack coroutine (player left the range, enemy got hurt, or game over).
-    private void StopAttacking()
-    {
-        isPunching = false;
-        punchHitboxCollider.enabled = false;
-
-        if (attackCoroutine == null)
-            return;
-
-        StopCoroutine(attackCoroutine);
-        attackCoroutine = null;
-    }
-
-    // Punches, waits 2 seconds, and repeats while the player stays in range.
-    // After getting hurt (the timer was reset), or if the last wait was cut short, the 2-second wait comes first.
-    // The damage itself is dealt by the fist collider inside the Punch animation (EnemyPunchHitbox).
-    private IEnumerator AttackLoop()
-    {
-        if (attackCooldown > 0f)
-        {
-            PlayAnimation(AnimationNames.IdleState);
-            while (attackCooldown > 0f)
-                yield return null;
-        }
-
-        while (true)
-        {
-            isPunching = true;
-            PlayAnimation(AnimationNames.PunchState, true);
-            yield return null;   // wait one frame so the animator enters the Punch state
-
-            while (!UtilityFunctions.IsAnimationFinished(animator, AnimationNames.PunchState))
-                yield return null;
-
-            isPunching = false;
-            punchHitboxCollider.enabled = false;
-            // the cooldown keeps counting even if the player steps out of range during the wait
-            attackCooldown = timeBetweenAttacks;
-            PlayAnimation(AnimationNames.IdleState);
-            while (attackCooldown > 0f)
-                yield return null;
-        }
-    }
-
-    // Counts the attack cooldown down (a timer with Time.deltaTime, as shown in class).
-    private void TickAttackCooldown()
-    {
-        if (attackCooldown > 0f)
-            attackCooldown -= Time.deltaTime;
     }
 
     // Plays the Die animation (falls and stays on the ground) and tells the GameManager the player won.
@@ -287,10 +197,12 @@ public class Enemy : MonoBehaviour
     {
         isHurt = false;
         moveDirection = Vector2.zero;
+        attack.StopAttacking();
+
         if (healthBarObject != null)
             healthBarObject.SetActive(false);
 
-        PlayAnimation(AnimationNames.DieState, true);
+        UtilityFunctions.PlayAnimation(animator, AnimationNames.DieState, true);
 
         if (GameManager.Instance != null)
             GameManager.Instance.PlayerWon();
@@ -302,6 +214,7 @@ public class Enemy : MonoBehaviour
     // Bonus: after the die animation, stay on the ground for a moment, blink for 1 second and disappear.
     private IEnumerator BlinkAndDisappear()
     {
+        // wait until the animator is really in the Die state, then until the animation ends
         yield return null;
         yield return null;
 
@@ -319,15 +232,5 @@ public class Enemy : MonoBehaviour
         }
 
         Destroy(gameObject);
-    }
-
-    // Jumps to an animator state with Animator.Play (as shown in class).
-    // Without restart, a state that is already playing is not started again.
-    private void PlayAnimation(string stateName, bool restart = false)
-    {
-        if (!restart && animator.GetCurrentAnimatorStateInfo(0).IsName(stateName))
-            return;
-
-        animator.Play(stateName, 0, 0f);
     }
 }

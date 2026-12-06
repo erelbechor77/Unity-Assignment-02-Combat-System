@@ -1,6 +1,7 @@
 using UnityEngine;
 
-// Helper functions shared by several scripts (the function we wrote in class).
+// Helper functions shared by several scripts.
+// IsAnimationFinished is the function we wrote in class; the others replace code that was repeated.
 public class UtilityFunctions : MonoBehaviour
 {
     // Returns true when the given animation finished playing,
@@ -9,8 +10,8 @@ public class UtilityFunctions : MonoBehaviour
     {
         if (animator == null) return true;
 
-        // get current state (layer 0)
-        AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+        // get current state
+        AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(AnimationNames.BaseLayer);
 
         if (stateInfo.IsName(animationName))
         {
@@ -19,5 +20,50 @@ public class UtilityFunctions : MonoBehaviour
         }
 
         return true;
+    }
+
+    // Jumps to an animator state with Animator.Play (as shown in class).
+    // Without restart, a state that is already playing is not started again.
+    public static void PlayAnimation(Animator animator, string stateName, bool restart = false)
+    {
+        if (animator == null)
+            return;
+
+        if (!restart && animator.GetCurrentAnimatorStateInfo(AnimationNames.BaseLayer).IsName(stateName))
+            return;
+
+        animator.Play(stateName, AnimationNames.BaseLayer, 0f);
+    }
+
+    // Turns an object left (direction < 0) or right (direction > 0) by flipping its X scale.
+    // Flipping a character also flips its children (the fist hitbox stays in front of it).
+    public static void FaceDirection(Transform target, float direction)
+    {
+        if (target == null || direction == 0f)
+            return;
+
+        Vector3 scale = target.localScale;
+        scale.x = Mathf.Abs(scale.x) * Mathf.Sign(direction);
+        target.localScale = scale;
+    }
+
+    // Range check for a value from the Inspector: a negative value is logged and replaced by 0.
+    public static float NotNegative(float value, string valueName, Object context)
+    {
+        if (value >= 0f)
+            return value;
+
+        Debug.LogWarning($"{context.name}: {valueName} can't be negative. Using 0 instead.", context);
+        return 0f;
+    }
+
+    // Same range check for whole numbers.
+    public static int NotNegative(int value, string valueName, Object context)
+    {
+        if (value >= 0)
+            return value;
+
+        Debug.LogWarning($"{context.name}: {valueName} can't be negative. Using 0 instead.", context);
+        return 0;
     }
 }

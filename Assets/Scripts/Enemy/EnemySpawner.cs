@@ -20,20 +20,32 @@ public class EnemySpawner : MonoBehaviour
             return;
         }
 
+        if (!HasValidPrefabs())
+            return;
+
+        GameObject prefab = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
+        Instantiate(prefab, spawnPoint.position, Quaternion.identity);
+        Debug.Log($"Spawned enemy type: {prefab.name}");
+    }
+
+    // The array must not be empty, and every entry must be an enemy prefab (with the Enemy script).
+    private bool HasValidPrefabs()
+    {
         if (enemyPrefabs == null || enemyPrefabs.Length == 0)
         {
             Debug.LogError("EnemySpawner: the Enemy Prefabs array is empty.", this);
-            return;
+            return false;
         }
 
-        GameObject prefab = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
-        if (prefab == null)
+        foreach (GameObject prefab in enemyPrefabs)
         {
-            Debug.LogError("EnemySpawner: one of the Enemy Prefabs is empty.", this);
-            return;
+            if (prefab == null || prefab.GetComponent<Enemy>() == null)
+            {
+                Debug.LogError("EnemySpawner: every Enemy Prefab must be set and have the Enemy script.", this);
+                return false;
+            }
         }
 
-        Instantiate(prefab, spawnPoint.position, Quaternion.identity);
-        Debug.Log($"Spawned enemy type: {prefab.name}");
+        return true;
     }
 }

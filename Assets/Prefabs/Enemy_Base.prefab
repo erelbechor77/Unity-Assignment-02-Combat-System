@@ -242,6 +242,7 @@ GameObject:
   - component: {fileID: 2419301694008305542}
   - component: {fileID: 8106295008968719521}
   - component: {fileID: 8338138937398968707}
+  - component: {fileID: 1127980990174611945}
   m_Layer: 0
   m_Name: Enemy_Base
   m_TagString: Enemy
@@ -366,16 +367,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   moveSpeed: 2.5
-  attackDamage: 30
-  timeBetweenAttacks: 2
+  attack: {fileID: 1127980990174611945}
   animator: {fileID: 981558495741162868}
   spriteRenderer: {fileID: 4606286861644415444}
-  punchHitboxCollider: {fileID: 7445150814000603310}
   healthBarObject: {fileID: 8865736842473033094}
   blinkAfterDeath: 1
   timeOnGroundBeforeBlink: 1
   blinkDuration: 1
   blinkInterval: 0.1
+--- !u!114 &1127980990174611945
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219027226577716078}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6192c677786a79c42a05168e854790e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAttack
+  timeBetweenAttacks: 2
+  animator: {fileID: 981558495741162868}
+  punchHitboxCollider: {fileID: 7445150814000603310}
 --- !u!1 &1574797245771537920
 GameObject:
   m_ObjectHideFlags: 0
@@ -576,7 +590,7 @@ GameObject:
   m_Component:
   - component: {fileID: 355633607341222562}
   - component: {fileID: 7445150814000603310}
-  - component: {fileID: 6922109349580535261}
+  - component: {fileID: 413823083330348053}
   m_Layer: 0
   m_Name: PunchHitbox
   m_TagString: Untagged
@@ -645,7 +659,7 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.5, y: 1.5}
   m_EdgeRadius: 0
---- !u!114 &6922109349580535261
+--- !u!114 &413823083330348053
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -654,10 +668,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 4999616698932665440}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1e2eb27289d5ab24daf8b5e27c0291fa, type: 3}
+  m_Script: {fileID: 11500000, guid: ae36ddf2cfd56754d9a9723ff19d22a0, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyPunchHitbox
-  enemy: {fileID: 8338138937398968707}
+  m_EditorClassIdentifier: Assembly-CSharp::PunchHitbox
+  damage: 30
+  hitsPlayer: 1
 --- !u!1 &7647104139676233100
 GameObject:
   m_ObjectHideFlags: 0

@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // Player: walks with A / D and punches with the left mouse button.
-// The punch itself is detected by the PunchHitbox collider, which the Punch animation turns on.
+// The punch itself is detected by the fist PunchHitbox collider, which the Punch animation turns on.
 public class Player : MonoBehaviour
 {
     [SerializeField] private float speed = 3f;    // walking speed (units per second)
@@ -12,13 +12,11 @@ public class Player : MonoBehaviour
     private Rigidbody2D rb;
     private Health health;
     private Vector2 movement = Vector2.zero;
-    private float originalScaleX;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         health = GetComponent<Health>();
-        originalScaleX = Mathf.Abs(transform.localScale.x);
 
         ValidateReferences();
     }
@@ -33,11 +31,7 @@ public class Player : MonoBehaviour
             return;
         }
 
-        if (speed < 0f)
-        {
-            Debug.LogWarning("Player: Speed can't be negative. Using 0 instead.", this);
-            speed = 0f;
-        }
+        speed = UtilityFunctions.NotNegative(speed, "Speed", this);
     }
 
     // Input is read in Update, the movement itself is applied in FixedUpdate (physics).
@@ -52,7 +46,7 @@ public class Player : MonoBehaviour
             return;
         }
 
-        if (IsPunchPressed() && !animator.GetCurrentAnimatorStateInfo(0).IsName(AnimationNames.PunchState))
+        if (IsPunchPressed() && !animator.GetCurrentAnimatorStateInfo(AnimationNames.BaseLayer).IsName(AnimationNames.PunchState))
         {
             StartPunch();
             return;
@@ -71,7 +65,7 @@ public class Player : MonoBehaviour
             rb.MovePosition(rb.position + Time.fixedDeltaTime * speed * movement);
     }
 
-    // Called by the enemy when its attack lands.
+    // Called by the enemy's PunchHitbox when its fist lands.
     public void TakeHit(int damage)
     {
         if (!enabled || health == null || health.IsDead() || GameManager.IsGameOver())
@@ -133,7 +127,7 @@ public class Player : MonoBehaviour
         if (!animator.GetBool(AnimationNames.IsPunching))
             return false;
 
-        AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+        AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(AnimationNames.BaseLayer);
         bool punchFinished = state.IsName(AnimationNames.PunchState) &&
                              UtilityFunctions.IsAnimationFinished(animator, AnimationNames.PunchState);
 
@@ -149,17 +143,9 @@ public class Player : MonoBehaviour
         animator.SetBool(AnimationNames.IsWalking, isWalking);
     }
 
-    // Flipping the scale also flips the punch hitbox, so it is always in front of the player.
+    // Turns toward the walking direction (flipping also keeps the fist hitbox in front of the player).
     private void UpdateFacing()
     {
-        if (movement.x < 0f)
-            SetFacingDirection(-1f);
-        else if (movement.x > 0f)
-            SetFacingDirection(1f);
-    }
-
-    private void SetFacingDirection(float direction)
-    {
-        transform.localScale = new Vector3(direction * originalScaleX, transform.localScale.y, transform.localScale.z);
+        UtilityFunctions.FaceDirection(transform, movement.x);
     }
 }

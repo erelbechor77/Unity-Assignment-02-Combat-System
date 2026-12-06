@@ -46,11 +46,7 @@ public class HealthBar : MonoBehaviour
     // The character flips its scale to turn around; flip the bar back so it never shows mirrored.
     private void KeepFacingForward()
     {
-        if (transform.parent == null)
-            return;
-
-        Vector3 scale = transform.localScale;
-        scale.x = Mathf.Abs(scale.x) * Mathf.Sign(transform.parent.lossyScale.x);
-        transform.localScale = scale;
+        if (transform.parent != null)
+            UtilityFunctions.FaceDirection(transform, transform.parent.lossyScale.x);
     }
 }

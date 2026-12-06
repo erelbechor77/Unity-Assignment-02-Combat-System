@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enemy_Strong
       objectReference: {fileID: 0}
+    - target: {fileID: 413823083330348053, guid: e725100940756a4428096cb75a86562d, type: 3}
+      propertyPath: damage
+      value: 60
+      objectReference: {fileID: 0}
     - target: {fileID: 3851742008366660091, guid: e725100940756a4428096cb75a86562d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -59,10 +63,6 @@ PrefabInstance:
     - target: {fileID: 4606286861644415444, guid: e725100940756a4428096cb75a86562d, type: 3}
       propertyPath: m_Color.r
       value: 0.35
-      objectReference: {fileID: 0}
-    - target: {fileID: 8338138937398968707, guid: e725100940756a4428096cb75a86562d, type: 3}
-      propertyPath: attackDamage
-      value: 60
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
