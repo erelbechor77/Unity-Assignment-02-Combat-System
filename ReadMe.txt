@@ -36,7 +36,8 @@ Health (Scripts/Core/Health.cs)
 
 UI
   - GameManager (Singleton) shows "You Won" / "You Lose" centered on the screen
-    (anchors and pivot 0.5 / 0.5, Canvas Scaler "Scale With Screen Size").
+    (anchors and pivot 0.5 / 0.5, Canvas Scaler "Scale With Screen Size"),
+    on a dark ResultPanel that covers the whole screen.
   - Extra: a health bar with "current / max" above each character (Scripts/UI/HealthBar.cs);
     the player's bar turns green -> yellow -> red.
   - Extra: a short color flash when a character is hit (Scripts/Core/DamageFlash.cs).
@@ -53,6 +54,12 @@ DESIGN DECISIONS
   - Attack timer: at least 2 seconds always pass between two attacks. Getting hurt restarts the
     2 seconds (after the Hurt animation). Leaving the range does not restart it - it keeps counting.
   - One PunchHitbox script is used by both fists, so the same code is not written twice.
+  - Invisible walls (Environment/Boundaries: LeftWall, RightWall - BoxCollider2D) keep the
+    player inside the screen.
+  - Sorting Layers: Background (ground) -> Characters -> UI (health bars), so the draw order
+    does not depend on numbers only.
+  - The enemy's health bar is a bit higher than the player's, so the bars never cover each other.
+  - Pixel-art sprites are imported with Filter Mode Point and Compression None (sharp pixels).
 
 GOOD PRACTICE
 -------------
@@ -65,7 +72,7 @@ GOOD PRACTICE
 PROJECT STRUCTURE
 -----------------
 Hierarchy:  Main Camera | Managers (GameManager, EnemySpawner) | Environment (light, ground,
-            SpawnPoint) | Characters (Player) | UI (Canvas)
+            SpawnPoint, Boundaries) | Characters (Player) | UI (Canvas)
 
 Assets/Scripts/Core      Health, GameManager, PunchHitbox, DamageFlash, Tags, AnimationNames, UtilityFunctions
 Assets/Scripts/Player    Player
