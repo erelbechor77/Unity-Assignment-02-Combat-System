@@ -7,7 +7,8 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
-    [SerializeField] private TMP_Text resultText;   // centered UI text (anchors 0.5 / 0.5), hidden at start
+    [SerializeField] private GameObject resultPanel;   // dark panel over the whole screen, hidden at start
+    [SerializeField] private TMP_Text resultText;      // centered UI text (anchors 0.5 / 0.5) inside the panel
     [SerializeField] private string winMessage = "You Won";
     [SerializeField] private string loseMessage = "You Lose";
 
@@ -62,21 +63,23 @@ public class GameManager : MonoBehaviour
 
     private void HideResult()
     {
-        if (resultText == null)
+        if (resultPanel == null || resultText == null)
         {
-            Debug.LogError("GameManager: Result Text is not assigned in the Inspector.", this);
+            Debug.LogError("GameManager: Result Panel or Result Text is not assigned in the Inspector.", this);
             return;
         }
 
-        resultText.gameObject.SetActive(false);
+        resultPanel.SetActive(false);
     }
 
+    // Shows the panel with "You Won" / "You Lose" in the middle of the screen.
     private void ShowResult(string message)
     {
-        if (resultText == null)
+        if (resultPanel == null || resultText == null)
             return;
 
         resultText.text = message;
         resultText.gameObject.SetActive(true);
+        resultPanel.SetActive(true);
     }
 }
