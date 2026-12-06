@@ -87,7 +87,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -291,7 +291,7 @@ Rigidbody2D:
     serializedVersion: 2
     m_Bits: 0
   m_Interpolate: 1
-  m_SleepingMode: 1
+  m_SleepingMode: 0
   m_CollisionDetection: 0
   m_Constraints: 0
 --- !u!61 &2419301694008305542
@@ -370,6 +370,8 @@ MonoBehaviour:
   timeBetweenAttacks: 2
   animator: {fileID: 981558495741162868}
   spriteRenderer: {fileID: 4606286861644415444}
+  punchHitboxCollider: {fileID: 7445150814000603310}
+  healthBarObject: {fileID: 8865736842473033094}
   blinkAfterDeath: 1
   timeOnGroundBeforeBlink: 1
   blinkDuration: 1
@@ -789,7 +791,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 10

@@ -24,6 +24,12 @@ public class GameManager : MonoBehaviour
         Instance = this;
         HideResult();
     }
+    
+    private void OnDestroy() // FIX
+    { // FIX
+        if (Instance == this) // FIX
+            Instance = null; // FIX
+    } // FIX
 
     // Safe to call from any script, even if there is no GameManager in the scene.
     public static bool IsGameOver()

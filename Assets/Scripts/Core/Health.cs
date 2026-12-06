@@ -28,7 +28,7 @@ public class Health : MonoBehaviour
             return;
         }
 
-        if (IsDead())
+        if (amount == 0 || IsDead()) // FIX
             return;
 
         // health never drops below 0

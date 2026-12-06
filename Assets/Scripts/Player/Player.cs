@@ -7,7 +7,8 @@ public class Player : MonoBehaviour
 {
     [SerializeField] private float speed = 3f;    // walking speed (units per second)
     [SerializeField] private Animator animator;   // on the "Visual" child (Idle / Walk / Punch)
-
+    [SerializeField] private Collider2D punchHitboxCollider; // FIX
+    
     private Rigidbody2D rb;
     private Health health;
     private Vector2 movement = Vector2.zero;
@@ -25,9 +26,9 @@ public class Player : MonoBehaviour
     // Null checks on the references and a range check on the speed.
     private void ValidateReferences()
     {
-        if (rb == null || health == null || animator == null)
+        if (rb == null || health == null || animator == null || punchHitboxCollider == null) // FIX
         {
-            Debug.LogError("Player: Rigidbody2D, Health or Animator is missing.", this);
+            Debug.LogError("Player: Rigidbody2D, Health, Animator or Punch Hitbox Collider is missing.", this);
             enabled = false;
             return;
         }
@@ -51,7 +52,7 @@ public class Player : MonoBehaviour
             return;
         }
 
-        if (IsPunchPressed())
+        if (IsPunchPressed() && !animator.GetCurrentAnimatorStateInfo(0).IsName(AnimationNames.PunchState)) // FIX
         {
             StartPunch();
             return;
@@ -64,13 +65,16 @@ public class Player : MonoBehaviour
 
     private void FixedUpdate()
     {
-        rb.MovePosition(rb.position + Time.fixedDeltaTime * speed * movement);
+        rb.linearVelocity = Vector2.zero; // FIX
+        
+        if (movement != Vector2.zero) // FIX
+            rb.MovePosition(rb.position + Time.fixedDeltaTime * speed * movement);    
     }
 
     // Called by the enemy when its attack lands.
     public void TakeHit(int damage)
     {
-        if (health == null || health.IsDead())
+        if (!enabled || health == null || health.IsDead() || GameManager.IsGameOver()) // FIX
             return;
 
         health.TakeDamage(damage);
@@ -83,8 +87,12 @@ public class Player : MonoBehaviour
     private void Die()
     {
         movement = Vector2.zero;
-        SetWalking(false);
-
+        rb.linearVelocity = Vector2.zero;
+        SetWalking(false); // FIX
+        animator.SetBool(AnimationNames.IsPunching, false); // FIX
+        if (punchHitboxCollider != null) // FIX
+            punchHitboxCollider.enabled = false; // FIX
+        
         if (GameManager.Instance != null)
             GameManager.Instance.PlayerLost();
 
@@ -97,8 +105,13 @@ public class Player : MonoBehaviour
         if (Keyboard.current == null)
             return;
 
-        movement += Keyboard.current.dKey.value * Vector2.right;
-        movement += Keyboard.current.aKey.value * Vector2.left;
+        float moveX = 0f; // FIX
+        if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) // FIX
+            moveX += 1f; // FIX
+        if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) // FIX
+            moveX -= 1f; // FIX
+
+        movement = new Vector2(moveX, 0f); // FIX
     }
 
     // Left mouse click.
