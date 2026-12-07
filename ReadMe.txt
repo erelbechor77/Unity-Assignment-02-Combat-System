@@ -55,8 +55,10 @@ DESIGN DECISIONS
     2 seconds (after the Hurt animation). Leaving the range does not restart it - it keeps counting.
   - One PunchHitbox script is used by both fists, so the same code is not written twice.
   - Invisible walls (Environment/Boundaries: LeftWall, RightWall - BoxCollider2D) keep the
-    player inside the screen. ScreenBoundaries.cs places them at the camera edges when the
-    game starts, so they fit every screen size.
+    player inside the screen. The game is made for a 16:9 screen (as the lecturer asked),
+    so the walls are placed at the 16:9 screen edges.
+  - UI: Canvas Scaler "Scale With Screen Size" with reference resolution 1920 x 1080, and the
+    result text uses anchors (0.5 / 0.5), so it stays centered and proportional on any screen size.
   - Sorting Layers: Background (ground) -> Characters -> UI (health bars), so the draw order
     does not depend on numbers only.
   - The enemy's health bar is a bit higher than the player's, so the bars never cover each other.
@@ -79,7 +81,6 @@ Assets/Scripts/Core      Health, GameManager, PunchHitbox, DamageFlash, Tags, An
 Assets/Scripts/Player    Player
 Assets/Scripts/Enemy     Enemy, EnemyAttack, EnemyAttackRange, EnemySpawner
 Assets/Scripts/UI        HealthBar
-Assets/Scripts/Environment  ScreenBoundaries
 Assets/Animations        Player and Enemy animation clips + Animator Controllers
 Assets/Prefabs           Player, Enemy_Base, Enemy_Normal, Enemy_Strong
 Assets/Scenes            Assignment_02
