@@ -26,7 +26,15 @@ public class HealthBar : MonoBehaviour
         {
             Debug.LogError("HealthBar: Health, Fill Image or Value Text is not assigned in the Inspector.", this);
             enabled = false;
+            return;
         }
+
+        // range check: the percents must be between 0 and 1
+        if (mediumHealthPercent < 0f) mediumHealthPercent = 0f;
+        if (mediumHealthPercent > 1f) mediumHealthPercent = 1f;
+
+        if (lowHealthPercent < 0f) lowHealthPercent = 0f;
+        if (lowHealthPercent > 1f) lowHealthPercent = 1f;
 
         if (lowHealthPercent > mediumHealthPercent)
             Debug.LogWarning("HealthBar: Low Health Percent should not be above Medium Health Percent.", this);

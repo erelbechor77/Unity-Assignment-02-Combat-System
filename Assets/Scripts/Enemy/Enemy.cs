@@ -50,6 +50,7 @@ public class Enemy : MonoBehaviour
         {
             Debug.LogError("Enemy: Rigidbody2D, Health, Enemy Attack, Animator or Sprite Renderer is missing.", this);
             enabled = false;
+            return;
         }
 
         if (healthBarObject == null || damageFlash == null)
@@ -95,6 +96,10 @@ public class Enemy : MonoBehaviour
 
         if (GameManager.IsGameOver())
         {
+            // let a punch that already started finish its animation, then stand idle
+            if (attack.IsPunching())
+                return;
+
             attack.StopAttacking();
             UtilityFunctions.PlayAnimation(animator, AnimationNames.IdleState);
             return;
@@ -136,7 +141,7 @@ public class Enemy : MonoBehaviour
     // Called by the player's PunchHitbox.
     public void TakeHit(int damage)
     {
-        if (!enabled || health.IsDead() || GameManager.IsGameOver())
+        if (!enabled || health == null || attack == null || health.IsDead() || GameManager.IsGameOver())
             return;
 
         health.TakeDamage(damage);

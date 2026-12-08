@@ -53,7 +53,8 @@ public class UtilityFunctions : MonoBehaviour
         if (value >= 0f)
             return value;
 
-        Debug.LogWarning($"{context.name}: {valueName} can't be negative. Using 0 instead.", context);
+        string ownerName = context != null ? context.name : "Unknown";
+        Debug.LogWarning($"{ownerName}: {valueName} can't be negative. Using 0 instead.", context);
         return 0f;
     }
 
@@ -63,7 +64,8 @@ public class UtilityFunctions : MonoBehaviour
         if (value >= 0)
             return value;
 
-        Debug.LogWarning($"{context.name}: {valueName} can't be negative. Using 0 instead.", context);
+        string ownerName = context != null ? context.name : "Unknown";
+        Debug.LogWarning($"{ownerName}: {valueName} can't be negative. Using 0 instead.", context);
         return 0;
     }
 }

@@ -19,6 +19,7 @@ public class EnemyAttack : MonoBehaviour
         {
             Debug.LogError("EnemyAttack: Animator or Punch Hitbox Collider is not assigned in the Inspector.", this);
             enabled = false;
+            return;
         }
 
         timeBetweenAttacks = UtilityFunctions.NotNegative(timeBetweenAttacks, "Time Between Attacks", this);
